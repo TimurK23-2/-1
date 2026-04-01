@@ -1,0 +1,160 @@
+import tkinter as tk
+import random
+
+
+SIZE = 4
+
+
+root = tk.Tk()
+root.title("2048")
+root.geometry("400x500")
+root.resizable(False, False)
+
+
+frame = tk.Frame(root, bg="#bbada0")
+frame.place(x=20, y=120, width=360, height=360)
+
+
+cells = []
+
+
+for i in range(SIZE):
+   row = []
+   for j in range(SIZE):
+       cell = tk.Label(
+           frame,
+           text="",
+           bg="#cdc1b4",
+
+
+           font=("Arial", 12, "bold"),
+           width=4,
+           height=2
+       )
+
+
+       cell.grid(row=i, column=j, padx=2, pady=8)
+       row.append(cell)
+   cells.append(row)
+
+
+
+
+def create_board():
+   return [[0]*SIZE for _ in range(SIZE)]
+
+
+
+
+board = create_board()
+
+
+
+
+def add_tile():
+   empty = [(i, j) for i in range(SIZE) for j in range(SIZE) if board[i][j] == 0]
+   if empty:
+       i, j = random.choice(empty)
+       board[i][j] = random.choice([2, 4])
+
+
+
+
+def update_ui():
+   for i in range(SIZE):
+       for j in range(SIZE):
+           value = board[i][j]
+
+
+           if value == 0:
+               cells[i][j].config(text="", bg="#cdc1b4")
+           else:
+
+
+               cells[i][j].config(text=str(value), bg="#aaa")
+
+
+def move_left():
+   global board
+   new_board = []
+
+
+   for row in board:
+       new_row = [x for x in row if x != 0]
+
+
+       i = 0
+       while i < len(new_row) - 1:
+           if new_row[i] == new_row[i+1]:
+               new_row[i] *= 2
+               new_row.pop(i+1)
+
+
+               i += 1
+
+
+           i += 1
+
+
+       new_row += [0]*(SIZE - len(new_row))
+       new_board.append(new_row)
+
+
+   board = new_board
+
+
+def rotate(board):
+   return [list(row) for row in zip(*board[::-1])]
+
+
+def move(direction):
+   global board
+
+
+   old_board = [row[:] for row in board]
+
+
+   if direction == "Left":
+       move_left()
+
+
+   elif direction == "Right":
+       board = rotate(rotate(board))
+       move_left()
+       board = rotate(rotate(board))
+
+
+   elif direction == "Up":
+       board = rotate(rotate(rotate(board)))
+       move_left()
+       board = rotate(board)
+
+
+   elif direction == "Down":
+       board = rotate(board)
+       move_left()
+       board = rotate(rotate(rotate(board)))
+
+
+   add_tile()
+
+
+   update_ui()
+
+
+def key_handler(event):
+
+
+   if event.keysym in ["Left", "Right", "Up", "Down"]:
+       move(event.keysym)
+
+
+root.bind("<Key>", key_handler)
+
+
+add_tile()
+add_tile()
+update_ui()
+
+
+root.mainloop()
